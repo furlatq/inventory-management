@@ -226,7 +226,7 @@ onBeforeUnmount(() => {
 .nav-link.router-link-active:not([href='/']),
 .nav-link.router-link-exact-active {
   background: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-text);
   font-weight: 600;
 }
 .nav-link:focus-visible,
@@ -308,8 +308,7 @@ onBeforeUnmount(() => {
 .backdrop {
   position: fixed;
   inset: 0;
-  background: var(--color-text);
-  opacity: 0.4;
+  background: var(--color-backdrop); /* was --color-text @ 0.4, which would turn light in dark mode */
   /* Above top bar and sticky filter bar, below the sidebar. */
   z-index: calc(var(--z-sidebar) - 1);
 }

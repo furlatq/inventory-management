@@ -11,7 +11,9 @@ export default {
     collapse: 'サイドバーを折りたたむ',
     expand: 'サイドバーを展開',
     companyName: '触媒コンポーネンツ',
-    subtitle: '在庫管理システム'
+    subtitle: '在庫管理システム',
+    darkMode: 'ダークモード',
+    lightMode: 'ライトモード'
   },
 
   // Dashboard
