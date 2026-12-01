@@ -1,7 +1,11 @@
 <template>
-  <div class="profile-menu">
+  <div class="profile-menu" :class="{ compact: isRail }">
     <button
       class="profile-button"
+      :aria-label="currentUser.name"
+      :title="currentUser.name"
+      aria-haspopup="true"
+      :aria-expanded="isDropdownOpen"
       @click="toggleDropdown"
       @blur="handleBlur"
     >
@@ -77,9 +81,12 @@
 import { ref, computed } from 'vue'
 import { useAuth } from '../composables/useAuth'
 import { useI18n } from '../composables/useI18n'
+import { useSidebar } from '../composables/useSidebar'
 
 const { currentUser, logout, getInitials } = useAuth()
 const { t } = useI18n()
+// Compact (avatar-only) presentation while the sidebar is the icons-only rail.
+const { isRail } = useSidebar()
 
 const isDropdownOpen = ref(false)
 const emit = defineEmits(['show-profile-details', 'show-tasks'])
@@ -280,6 +287,24 @@ const handleLogout = () => {
 
 .dropdown-item.logout:hover {
   background: #fef2f2;
+}
+
+.profile-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Compact: avatar only. */
+.compact .profile-button { justify-content: center; padding: 0.5rem 0; }
+.compact .profile-name,
+.compact .chevron { display: none; }
+/* The rail is only 72px wide, so an upward menu would be clipped to its width. Open it to the right of
+   the rail (100% + footer padding + border + gap), bottom-aligned with the button. */
+.compact .dropdown-menu {
+  left: calc(100% + 0.75rem + 1px + 0.5rem);
+  right: auto;
+  bottom: 0;
+  min-width: 260px;
 }
 
 .task-badge {

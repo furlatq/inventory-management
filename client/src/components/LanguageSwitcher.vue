@@ -1,7 +1,11 @@
 <template>
-  <div class="language-switcher">
+  <div class="language-switcher" :class="{ compact: isRail }">
     <button
       class="language-button"
+      :aria-label="localeName"
+      :title="localeName"
+      aria-haspopup="true"
+      :aria-expanded="isDropdownOpen"
       @click="toggleDropdown"
       @blur="handleBlur"
     >
@@ -58,7 +62,11 @@
 import { ref } from 'vue'
 import { useI18n } from '../composables/useI18n'
 
+import { useSidebar } from '../composables/useSidebar'
+
 const { currentLocale, setLocale, availableLocales, localeName } = useI18n()
+// Compact (icon-only) presentation while the sidebar is the icons-only rail.
+const { isRail } = useSidebar()
 
 const isDropdownOpen = ref(false)
 
@@ -188,5 +196,23 @@ const selectLanguage = (locale) => {
 .check-icon {
   color: #2563eb;
   flex-shrink: 0;
+}
+
+.language-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Compact: icon only. */
+.compact .language-button { justify-content: center; padding: 0.5rem 0; }
+.compact .language-label,
+.compact .chevron { display: none; }
+/* The rail is only 72px wide, so an upward menu would be clipped to its width. Open it to the right of
+   the rail instead (100% + footer padding + border + gap), bottom-aligned with the button. */
+.compact .dropdown-menu {
+  left: calc(100% + 0.75rem + 1px + 0.5rem);
+  right: auto;
+  bottom: 0;
+  min-width: 160px;
 }
 </style>

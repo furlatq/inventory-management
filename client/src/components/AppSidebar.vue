@@ -1,10 +1,12 @@
 <script setup>
-import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
+import { computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
 import { useI18n } from '../composables/useI18n'
+import { useSidebar } from '../composables/useSidebar'
 
 const { t } = useI18n()
 const route = useRoute()
+const { viewport, open, isRail, toggle, close, initSidebarViewport } = useSidebar()
 
 // Single source of truth for navigation. `icon` is a list of SVG path d-strings (24x24, stroke icons).
 // Overview ('/') is excluded from the router-link-active style in CSS and uses
@@ -18,27 +20,38 @@ const navItems = [
   { to: '/reports', labelKey: 'nav.reports', icon: ['M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z', 'M14 3v5h5', 'M9 13h6', 'M9 17h6'] }
 ]
 
-const drawerOpen = ref(false)
-const closeDrawer = () => { drawerOpen.value = false }
+// Compact brand mark: first character of the company name. Array.from splits by code point,
+// so a Japanese (or astral) character is never cut in half.
+const brandMark = computed(() => (Array.from(t('nav.companyName').trim())[0] || '').toUpperCase())
 
-// Close after navigation so the drawer does not keep covering the new page on mobile.
-watch(() => route.fullPath, closeDrawer)
+// Toggle label describes the action; aria-expanded reflects whether the full sidebar is shown.
+const toggleLabel = computed(() => (isRail.value ? t('nav.expand') : t('nav.collapse')))
 
-const onKeydown = (e) => { if (e.key === 'Escape') closeDrawer() }
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
+// Close after navigation so the drawer/overlay does not keep covering the new page.
+watch(() => route.fullPath, close)
+
+const onKeydown = (e) => { if (e.key === 'Escape') close() }
+let stopViewport = () => {}
+onMounted(() => {
+  window.addEventListener('keydown', onKeydown)
+  stopViewport = initSidebarViewport()
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKeydown)
+  stopViewport()
+})
 </script>
 
 <template>
   <div class="app-nav">
-    <!-- Mobile top bar (hidden on desktop) -->
+    <!-- Mobile top bar (hidden on tablet/desktop) -->
     <header class="topbar">
       <button
         class="hamburger"
         type="button"
         :aria-label="t('nav.menu')"
-        :aria-expanded="drawerOpen"
-        @click="drawerOpen = !drawerOpen"
+        :aria-expanded="open"
+        @click="toggle"
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <path d="M4 6h16M4 12h16M4 18h16" />
@@ -47,12 +60,34 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
       <span class="topbar-title">{{ t('nav.companyName') }}</span>
     </header>
 
-    <div v-if="drawerOpen" class="backdrop" @click="closeDrawer"></div>
+    <!-- Rendered on mobile (drawer) and tablet (expanded overlay); `open` is always false on desktop. -->
+    <div v-if="open" class="backdrop" @click="close"></div>
 
-    <aside class="sidebar" :class="{ open: drawerOpen }">
+    <aside
+      class="sidebar"
+      :class="{ open, 'is-rail': isRail }"
+      :data-viewport="viewport"
+    >
       <div class="brand">
-        <div class="brand-name" :title="t('nav.companyName')">{{ t('nav.companyName') }}</div>
-        <div class="brand-subtitle" :title="t('nav.subtitle')">{{ t('nav.subtitle') }}</div>
+        <div class="brand-mark" aria-hidden="true">{{ brandMark }}</div>
+        <div class="brand-text">
+          <div class="brand-name" :title="t('nav.companyName')">{{ t('nav.companyName') }}</div>
+          <div class="brand-subtitle" :title="t('nav.subtitle')">{{ t('nav.subtitle') }}</div>
+        </div>
+        <button
+          class="collapse-toggle"
+          type="button"
+          :aria-label="toggleLabel"
+          :title="toggleLabel"
+          :aria-expanded="!isRail"
+          @click="toggle"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path v-if="isRail" d="M9 6l6 6-6 6" />
+            <path v-else d="M15 6l-6 6 6 6" />
+          </svg>
+        </button>
       </div>
 
       <nav class="nav" aria-label="Main">
@@ -62,6 +97,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
           :to="item.to"
           class="nav-link"
           :title="t(item.labelKey)"
+          :aria-label="t(item.labelKey)"
         >
           <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -91,12 +127,35 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   border-right: 1px solid var(--color-border);
   /* Sidebar must stay below dropdowns/modals; its dropdown children live inside this stacking context. */
   z-index: var(--z-sidebar);
+  transition: width 0.2s ease;
 }
+/* No overflow clipping on the sidebar or footer: in rail mode the footer dropdowns open sideways
+   and must be able to extend past the 72px rail. Only the nav list scrolls. */
+.sidebar.is-rail { width: var(--sidebar-width-collapsed); }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
   padding: var(--space-5) var(--space-4);
   border-bottom: 1px solid var(--color-border);
   min-width: 0;
+}
+.brand-text { flex: 1; min-width: 0; }
+
+.brand-mark {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: var(--color-primary);
+  color: #fff;
+  font-weight: 700;
+  font-size: var(--font-size-md);
+  overflow: hidden;
 }
 
 .brand-name,
@@ -121,10 +180,28 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   color: var(--color-text-muted);
 }
 
+.collapse-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+.collapse-toggle:hover { background: var(--color-bg); color: var(--color-text); }
+.collapse-toggle svg { width: 18px; height: 18px; }
+
 .nav {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: var(--space-3);
   display: flex;
   flex-direction: column;
@@ -153,7 +230,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   font-weight: 600;
 }
 .nav-link:focus-visible,
-.hamburger:focus-visible {
+.hamburger:focus-visible,
+.collapse-toggle:focus-visible {
   outline: 2px solid var(--color-primary);
   outline-offset: 2px;
 }
@@ -169,9 +247,23 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
   min-width: 0;
 }
 
-.topbar, .backdrop { display: none; }
+/* Rail presentation: icons only, centered. Labels are hidden but every link keeps aria-label + title. */
+.sidebar.is-rail .brand {
+  flex-direction: column;
+  padding: var(--space-4) var(--space-3);
+}
+.sidebar.is-rail .brand-text { display: none; }
+.sidebar.is-rail .brand-mark { display: flex; }
+.sidebar.is-rail .nav-link { justify-content: center; padding: var(--space-3) 0; }
+.sidebar.is-rail .nav-label { display: none; }
+.sidebar.is-rail .sidebar-footer { padding: var(--space-3); }
+
+.topbar { display: none; }
 
 @media (max-width: 767px) {
+  /* Mobile keeps the original drawer: never a rail, the collapse toggle is replaced by the hamburger. */
+  .collapse-toggle { display: none; }
+
   /* Fixed (not sticky) so it works without a wrapper that spans the page. */
   .topbar {
     position: fixed;
@@ -206,15 +298,23 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
     box-shadow: none;
   }
   .sidebar.open { transform: translateX(0); box-shadow: var(--shadow-md); }
+}
 
-  .backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    background: var(--color-text);
-    opacity: 0.4;
-    /* Above top bar and sticky filter bar, below the drawer. */
-    z-index: calc(var(--z-sidebar) - 1);
-  }
+/* Tablet: expanded sidebar floats over the content (content margin stays at rail width). */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .sidebar:not(.is-rail) { box-shadow: var(--shadow-md); }
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--color-text);
+  opacity: 0.4;
+  /* Above top bar and sticky filter bar, below the sidebar. */
+  z-index: calc(var(--z-sidebar) - 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .nav-link, .collapse-toggle { transition: none; }
 }
 </style>

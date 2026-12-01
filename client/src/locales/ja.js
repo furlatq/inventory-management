@@ -8,6 +8,8 @@ export default {
     demandForecast: '需要予測',
     reports: 'レポート',
     menu: 'メニュー',
+    collapse: 'サイドバーを折りたたむ',
+    expand: 'サイドバーを展開',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },

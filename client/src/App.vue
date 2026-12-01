@@ -1,5 +1,5 @@
 <template>
-  <div class="app">
+  <div class="app" :class="{ 'sidebar-collapsed': contentUsesRail }">
     <AppSidebar>
       <template #footer>
         <LanguageSwitcher />
@@ -38,6 +38,7 @@ import { ref, onMounted, computed } from 'vue'
 import { api } from './api'
 import { useAuth } from './composables/useAuth'
 import { useI18n } from './composables/useI18n'
+import { useSidebar } from './composables/useSidebar'
 import AppSidebar from './components/AppSidebar.vue'
 import FilterBar from './components/FilterBar.vue'
 import ProfileMenu from './components/ProfileMenu.vue'
@@ -58,6 +59,7 @@ export default {
   setup() {
     const { currentUser } = useAuth()
     const { t } = useI18n()
+    const { contentUsesRail } = useSidebar()
     const showProfileDetails = ref(false)
     const showTasks = ref(false)
     const apiTasks = ref([])
@@ -131,6 +133,7 @@ export default {
 
     return {
       t,
+      contentUsesRail,
       showProfileDetails,
       showTasks,
       tasks,
@@ -202,6 +205,7 @@ export default {
 
   /* Layout */
   --sidebar-width: 248px;
+  --sidebar-width-collapsed: 72px; /* icons-only rail */
   --topbar-height: 56px; /* mobile top bar only */
   --content-max-width: 1600px;
   --content-padding: clamp(1rem, 3vw, 2rem); /* fluid horizontal padding shared by filter bar and page content */
@@ -248,9 +252,12 @@ body {
   min-height: 100vh;
 }
 
-/* Column to the right of the fixed sidebar. Left margin must equal --sidebar-width. */
+/* Column to the right of the fixed sidebar. Left margin must equal the current sidebar width.
+   .sidebar-collapsed is set from useSidebar (desktop collapsed, or tablet where the rail is the default;
+   an expanded tablet sidebar overlays instead of pushing, so the margin stays at rail width). */
 .app-column {
   margin-left: var(--sidebar-width);
+  transition: margin-left 0.2s ease;
   min-width: 0; /* let wide tables scroll inside their container instead of stretching the page */
   min-height: 100vh;
   display: flex;
@@ -266,11 +273,20 @@ body {
   min-width: 0;
 }
 
+.app.sidebar-collapsed .app-column {
+  margin-left: var(--sidebar-width-collapsed);
+}
+
 @media (max-width: 767px) {
-  .app-column {
+  .app-column,
+  .app.sidebar-collapsed .app-column {
     margin-left: 0;
     padding-top: var(--topbar-height); /* room for the fixed mobile top bar */
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-column { transition: none; }
 }
 
 /* ---------- Page header ---------- */
