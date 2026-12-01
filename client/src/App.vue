@@ -2,6 +2,7 @@
   <div class="app" :class="{ 'sidebar-collapsed': contentUsesRail }">
     <AppSidebar>
       <template #footer>
+        <ThemeToggle />
         <LanguageSwitcher />
         <ProfileMenu
           @show-profile-details="showProfileDetails = true"
@@ -45,6 +46,7 @@ import ProfileMenu from './components/ProfileMenu.vue'
 import ProfileDetailsModal from './components/ProfileDetailsModal.vue'
 import TasksModal from './components/TasksModal.vue'
 import LanguageSwitcher from './components/LanguageSwitcher.vue'
+import ThemeToggle from './components/ThemeToggle.vue'
 
 export default {
   name: 'App',
@@ -54,7 +56,8 @@ export default {
     ProfileMenu,
     ProfileDetailsModal,
     TasksModal,
-    LanguageSwitcher
+    LanguageSwitcher,
+    ThemeToggle
   },
   setup() {
     const { currentUser } = useAuth()
@@ -160,6 +163,18 @@ export default {
   /* Color: brand. ONE primary; the old #3b82f6 / #1e40af variants collapse into this. */
   --color-primary: #2563eb;
   --color-primary-soft: #eff6ff;
+  --color-primary-text: #2563eb; /* primary used as TEXT on surfaces; lighter in dark mode for contrast */
+
+  /* Color: derived neutrals added for theming (values equal the hex previously hardcoded in components) */
+  --color-surface-muted: #f8fafc; /* subtle fill: dropdown hover, form panels */
+  --color-surface-hover: #f1f5f9; /* stronger hover/secondary-button fill */
+  --color-text-secondary: #475569;
+  --color-text-faint: #94a3b8;
+  --color-overlay: rgba(15, 23, 42, 0.5); /* modal backdrop */
+  --color-backdrop: rgba(15, 23, 42, 0.4); /* mobile drawer backdrop */
+  --color-focus-ring: rgba(37, 99, 235, 0.15);
+  --gradient-avatar: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+  --color-on-avatar: #ffffff;
 
   /* Color: status */
   --color-success: #16a34a;
@@ -174,6 +189,13 @@ export default {
   --color-danger-strong: #991b1b;
   --color-info-soft: #dbeafe;
   --color-info-strong: #1e40af;
+  --color-danger-border: #fecaca;
+  --color-danger-hover: #fef2f2;
+  /* Task-modal chips (slightly different tints than the generic -soft variants) */
+  --color-danger-chip: #fecaca;
+  --color-warning-chip: #fed7aa;
+  --color-success-chip: #d1fae5;
+  --color-success-chip-text: #065f46;
 
   /* Spacing: 4px steps */
   --space-1: 0.25rem;
@@ -194,6 +216,7 @@ export default {
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
   --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
   --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.15);
+  --shadow-popover-color: rgba(0, 0, 0, 0.1); /* colour part of the dropdown-menu shadow */
 
   /* Type scale */
   --font-size-xs: 0.75rem;
@@ -224,6 +247,59 @@ export default {
   --z-sidebar: 50;
   --z-dropdown: 1000;
   --z-modal: 2000;
+}
+
+/* Dark theme: only colour and shadow tokens are redefined; spacing/type/layout are shared.
+   Selector has higher specificity than :root, so order in the file does not matter.
+   Set by useTheme via document.documentElement.dataset.theme. */
+:root[data-theme="dark"] {
+  color-scheme: dark; /* native selects, scrollbars, date inputs follow the theme */
+
+  --color-bg: #0f172a;
+  --color-surface: #1e293b;
+  --color-border: #334155;
+  --color-border-strong: #475569;
+  --color-text: #e2e8f0;
+  --color-text-body: #cbd5e1;
+  --color-text-muted: #94a3b8;
+
+  --color-primary: #3b82f6;
+  --color-primary-soft: rgba(59, 130, 246, 0.18); /* translucent so it works on bg and surface */
+  --color-primary-text: #60a5fa;
+
+  --color-surface-muted: #243247;
+  --color-surface-hover: #2b3a50;
+  --color-text-secondary: #cbd5e1;
+  --color-text-faint: #64748b;
+  --color-overlay: rgba(2, 6, 23, 0.7);
+  --color-backdrop: rgba(2, 6, 23, 0.6);
+  --color-focus-ring: rgba(96, 165, 250, 0.35);
+  --gradient-avatar: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+
+  --color-success: #22c55e;
+  --color-warning: #eab308;
+  --color-danger: #f87171;
+  --color-info: #60a5fa;
+  --color-success-soft: rgba(34, 197, 94, 0.16);
+  --color-success-strong: #86efac;
+  --color-warning-soft: rgba(234, 179, 8, 0.16);
+  --color-warning-strong: #fcd34d;
+  --color-danger-soft: rgba(248, 113, 113, 0.16);
+  --color-danger-strong: #fca5a5;
+  --color-info-soft: rgba(96, 165, 250, 0.18);
+  --color-info-strong: #93c5fd;
+  --color-danger-border: rgba(248, 113, 113, 0.4);
+  --color-danger-hover: rgba(248, 113, 113, 0.12);
+  --color-danger-chip: rgba(248, 113, 113, 0.28);
+  --color-warning-chip: rgba(251, 146, 60, 0.24);
+  --color-success-chip: rgba(52, 211, 153, 0.2);
+  --color-success-chip-text: #6ee7b7;
+
+  /* Shadows are barely visible on dark surfaces, so they are deeper. */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.6);
+  --shadow-popover-color: rgba(0, 0, 0, 0.5);
 }
 
 @media (max-width: 767px) {
@@ -481,7 +557,7 @@ tbody tr:hover {
 
 .error {
   background: var(--color-danger-soft);
-  border: 1px solid #fecaca;
+  border: 1px solid var(--color-danger-border);
   color: var(--color-danger-strong);
   padding: var(--space-4);
   border-radius: var(--radius-md);

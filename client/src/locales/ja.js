@@ -11,7 +11,9 @@ export default {
     collapse: 'サイドバーを折りたたむ',
     expand: 'サイドバーを展開',
     companyName: '触媒コンポーネンツ',
-    subtitle: '在庫管理システム'
+    subtitle: '在庫管理システム',
+    darkMode: 'ダークモード',
+    lightMode: 'ライトモード'
   },
 
   // Dashboard
@@ -328,6 +330,35 @@ export default {
     filter: 'フィルター',
     export: 'エクスポート',
     items: '件'
+  },
+
+  // Purchase orders (Inventory Shortages modal)
+  purchaseOrder: {
+    createButton: '発注書作成',
+    viewButton: '発注書を見る',
+    createTitle: '発注書の作成',
+    viewTitle: '発注書',
+    sku: 'SKU',
+    shortage: '不足数',
+    supplier: '仕入先',
+    quantity: '数量',
+    unitCost: '単価',
+    total: '合計',
+    expectedDelivery: '納品予定日',
+    createdDate: '作成日',
+    notes: '備考',
+    poId: '発注書ID',
+    status: 'ステータス',
+    submit: '発注書を作成',
+    saving: '保存中...',
+    cancel: 'キャンセル',
+    close: '閉じる',
+    loading: '発注書を読み込み中...',
+    loadError: '発注書の読み込みに失敗しました',
+    saveError: '発注書の作成に失敗しました',
+    statuses: {
+      pending: '保留中'
+    }
   },
 
   // Product Names
