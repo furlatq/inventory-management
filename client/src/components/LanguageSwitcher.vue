@@ -94,6 +94,8 @@ const selectLanguage = (locale) => {
 }
 
 .language-button {
+  width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -119,7 +121,13 @@ const selectLanguage = (locale) => {
 }
 
 .language-label {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
   font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chevron {
@@ -132,16 +140,17 @@ const selectLanguage = (locale) => {
   transform: rotate(180deg);
 }
 
+/* Opens upward: the switcher now lives at the bottom of the sidebar, where a downward menu would be clipped by the viewport. */
 .dropdown-menu {
   position: absolute;
-  top: calc(100% + 0.5rem);
+  bottom: calc(100% + 0.5rem);
+  left: 0;
   right: 0;
-  min-width: 160px;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
+  z-index: var(--z-dropdown);
   overflow: hidden;
 }
 

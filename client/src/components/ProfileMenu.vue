@@ -121,6 +121,8 @@ const handleLogout = () => {
 }
 
 .profile-button {
+  width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 0.625rem;
@@ -139,6 +141,7 @@ const handleLogout = () => {
 }
 
 .avatar {
+  flex-shrink: 0;
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -153,12 +156,19 @@ const handleLogout = () => {
 }
 
 .profile-name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 0.875rem;
   font-weight: 500;
   color: #0f172a;
 }
 
 .chevron {
+  flex-shrink: 0;
   color: #64748b;
   transition: transform 0.2s ease;
 }
@@ -167,16 +177,18 @@ const handleLogout = () => {
   transform: rotate(180deg);
 }
 
+/* Opens upward: the menu is anchored to the sidebar footer at the bottom of the viewport, so a downward menu would be clipped.
+   left/right 0 keeps it exactly as wide as the footer instead of spilling out of the sidebar. */
 .dropdown-menu {
   position: absolute;
-  top: calc(100% + 0.5rem);
+  bottom: calc(100% + 0.5rem);
+  left: 0;
   right: 0;
-  min-width: 280px;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
+  z-index: var(--z-dropdown);
   overflow: hidden;
 }
 
@@ -209,6 +221,9 @@ const handleLogout = () => {
 }
 
 .user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 600;
   color: #0f172a;
   font-size: 0.938rem;
