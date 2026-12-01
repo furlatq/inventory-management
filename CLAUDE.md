@@ -13,12 +13,14 @@ Use the Task tool with these specialized subagents for appropriate tasks:
   - Examples: Creating components, fixing reactivity issues, performance optimization, complex state management
   - **MANDATORY RULE: ANY time you need to create or significantly modify a .vue file, you MUST delegate to vue-expert**
 - **code-reviewer**: Use after writing significant code to review quality and best practices
+- **debugger**: Use to investigate runtime errors, stack traces, failing requests or tests; finds the root cause and suggests a fix (read-only, does not edit files)
 - **Explore**: Use for understanding codebase structure, searching for patterns, or answering questions about how components work
 - **general-purpose**: Use for complex multi-step tasks or when other agents don't fit
 
 ### Skills
 - **backend-api-test** skill: Use when writing or modifying tests in `tests/backend` directory with pytest and FastAPI TestClient
 - **saas-redesign** skill: Use to redesign the Vue 3 UI into a SaaS-style layout with a left sidebar, design tokens and consistent spacing (`.vue` edits still go through vue-expert)
+- **vue-optimize** skill: Use to analyze Vue component structure and get a read-only, prioritized report of performance and code-reuse suggestions (it edits nothing)
 
 ### MCP Tools
 - **ALWAYS use GitHub MCP tools** (`mcp__github__*`) for ALL GitHub operations
