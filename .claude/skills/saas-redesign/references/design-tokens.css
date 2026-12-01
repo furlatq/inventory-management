@@ -1,0 +1,69 @@
+/*
+ * Design token template for the saas-redesign skill.
+ *
+ * Paste this block into the app's GLOBAL stylesheet (or the non-scoped <style>
+ * of the root component). Defaults below are the slate/blue palette used by the
+ * inventory-management repo; when adapting to another app, KEEP that app's own
+ * primary and neutral colors and only fill the gaps, so the redesign does not
+ * silently rebrand the product.
+ */
+:root {
+  /* Color: neutrals */
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-border: #e2e8f0;
+  --color-text: #0f172a;
+  --color-text-muted: #64748b;
+
+  /* Color: brand. One primary only; collapse near-duplicate blues (e.g. #3b82f6 / #2563eb) into this. */
+  --color-primary: #2563eb;
+  --color-primary-soft: #eff6ff;
+
+  /* Color: status (semantic, keep meaning consistent across badges and stat cards) */
+  --color-success: #16a34a;
+  --color-warning: #ca8a04;
+  --color-danger: #dc2626;
+  --color-info: #2563eb;
+
+  /* Spacing: 4px steps. Use these for padding, gap and margin instead of ad-hoc rem values. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-7: 2rem;
+  --space-8: 3rem;
+
+  /* Radius: three steps replace the 6/8/10/12px mix. sm = inputs/badges, md = buttons, lg = cards/modals. */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Shadow: subtle by default; reserve lg for modals and popovers. */
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.15);
+
+  /* Type scale */
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+
+  /* Layout */
+  --sidebar-width: 248px;
+  --topbar-height: 56px; /* mobile top bar only; the desktop top bar is gone */
+  --content-max-width: 1600px;
+
+  /*
+   * z-index scale. Order matters: the sidebar must sit BELOW dropdowns and
+   * modals, otherwise opened modals render underneath the navigation.
+   */
+  --z-sticky: 40;
+  --z-sidebar: 50;
+  --z-dropdown: 1000;
+  --z-modal: 2000;
+}

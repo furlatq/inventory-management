@@ -1,7 +1,11 @@
 <template>
-  <div class="language-switcher">
+  <div class="language-switcher" :class="{ compact: isRail }">
     <button
       class="language-button"
+      :aria-label="localeName"
+      :title="localeName"
+      aria-haspopup="true"
+      :aria-expanded="isDropdownOpen"
       @click="toggleDropdown"
       @blur="handleBlur"
     >
@@ -58,7 +62,11 @@
 import { ref } from 'vue'
 import { useI18n } from '../composables/useI18n'
 
+import { useSidebar } from '../composables/useSidebar'
+
 const { currentLocale, setLocale, availableLocales, localeName } = useI18n()
+// Compact (icon-only) presentation while the sidebar is the icons-only rail.
+const { isRail } = useSidebar()
 
 const isDropdownOpen = ref(false)
 
@@ -94,6 +102,8 @@ const selectLanguage = (locale) => {
 }
 
 .language-button {
+  width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 0.5rem;
@@ -119,7 +129,13 @@ const selectLanguage = (locale) => {
 }
 
 .language-label {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
   font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .chevron {
@@ -132,16 +148,17 @@ const selectLanguage = (locale) => {
   transform: rotate(180deg);
 }
 
+/* Opens upward: the switcher now lives at the bottom of the sidebar, where a downward menu would be clipped by the viewport. */
 .dropdown-menu {
   position: absolute;
-  top: calc(100% + 0.5rem);
+  bottom: calc(100% + 0.5rem);
+  left: 0;
   right: 0;
-  min-width: 160px;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
+  z-index: var(--z-dropdown);
   overflow: hidden;
 }
 
@@ -179,5 +196,23 @@ const selectLanguage = (locale) => {
 .check-icon {
   color: #2563eb;
   flex-shrink: 0;
+}
+
+.language-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Compact: icon only. */
+.compact .language-button { justify-content: center; padding: 0.5rem 0; }
+.compact .language-label,
+.compact .chevron { display: none; }
+/* The rail is only 72px wide, so an upward menu would be clipped to its width. Open it to the right of
+   the rail instead (100% + footer padding + border + gap), bottom-aligned with the button. */
+.compact .dropdown-menu {
+  left: calc(100% + 0.75rem + 1px + 0.5rem);
+  right: auto;
+  bottom: 0;
+  min-width: 160px;
 }
 </style>

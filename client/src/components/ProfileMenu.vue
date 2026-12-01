@@ -1,7 +1,11 @@
 <template>
-  <div class="profile-menu">
+  <div class="profile-menu" :class="{ compact: isRail }">
     <button
       class="profile-button"
+      :aria-label="currentUser.name"
+      :title="currentUser.name"
+      aria-haspopup="true"
+      :aria-expanded="isDropdownOpen"
       @click="toggleDropdown"
       @blur="handleBlur"
     >
@@ -77,9 +81,12 @@
 import { ref, computed } from 'vue'
 import { useAuth } from '../composables/useAuth'
 import { useI18n } from '../composables/useI18n'
+import { useSidebar } from '../composables/useSidebar'
 
 const { currentUser, logout, getInitials } = useAuth()
 const { t } = useI18n()
+// Compact (avatar-only) presentation while the sidebar is the icons-only rail.
+const { isRail } = useSidebar()
 
 const isDropdownOpen = ref(false)
 const emit = defineEmits(['show-profile-details', 'show-tasks'])
@@ -121,6 +128,8 @@ const handleLogout = () => {
 }
 
 .profile-button {
+  width: 100%;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 0.625rem;
@@ -139,6 +148,7 @@ const handleLogout = () => {
 }
 
 .avatar {
+  flex-shrink: 0;
   width: 32px;
   height: 32px;
   border-radius: 50%;
@@ -153,12 +163,19 @@ const handleLogout = () => {
 }
 
 .profile-name {
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-size: 0.875rem;
   font-weight: 500;
   color: #0f172a;
 }
 
 .chevron {
+  flex-shrink: 0;
   color: #64748b;
   transition: transform 0.2s ease;
 }
@@ -167,16 +184,18 @@ const handleLogout = () => {
   transform: rotate(180deg);
 }
 
+/* Opens upward: the menu is anchored to the sidebar footer at the bottom of the viewport, so a downward menu would be clipped.
+   left/right 0 keeps it exactly as wide as the footer instead of spilling out of the sidebar. */
 .dropdown-menu {
   position: absolute;
-  top: calc(100% + 0.5rem);
+  bottom: calc(100% + 0.5rem);
+  left: 0;
   right: 0;
-  min-width: 280px;
   background: white;
   border: 1px solid #e2e8f0;
   border-radius: 10px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
+  z-index: var(--z-dropdown);
   overflow: hidden;
 }
 
@@ -209,6 +228,9 @@ const handleLogout = () => {
 }
 
 .user-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-weight: 600;
   color: #0f172a;
   font-size: 0.938rem;
@@ -265,6 +287,24 @@ const handleLogout = () => {
 
 .dropdown-item.logout:hover {
   background: #fef2f2;
+}
+
+.profile-button:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+/* Compact: avatar only. */
+.compact .profile-button { justify-content: center; padding: 0.5rem 0; }
+.compact .profile-name,
+.compact .chevron { display: none; }
+/* The rail is only 72px wide, so an upward menu would be clipped to its width. Open it to the right of
+   the rail (100% + footer padding + border + gap), bottom-aligned with the button. */
+.compact .dropdown-menu {
+  left: calc(100% + 0.75rem + 1px + 0.5rem);
+  right: auto;
+  bottom: 0;
+  min-width: 260px;
 }
 
 .task-badge {
