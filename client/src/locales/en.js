@@ -330,5 +330,34 @@ export default {
     filter: 'Filter',
     export: 'Export',
     items: 'items'
+  },
+
+  // Purchase orders (Inventory Shortages modal)
+  purchaseOrder: {
+    createButton: 'Create PO',
+    viewButton: 'View PO',
+    createTitle: 'Create Purchase Order',
+    viewTitle: 'Purchase Order',
+    sku: 'SKU',
+    shortage: 'Shortage',
+    supplier: 'Supplier',
+    quantity: 'Quantity',
+    unitCost: 'Unit Cost',
+    total: 'Total',
+    expectedDelivery: 'Expected Delivery Date',
+    createdDate: 'Created Date',
+    notes: 'Notes',
+    poId: 'PO ID',
+    status: 'Status',
+    submit: 'Create Purchase Order',
+    saving: 'Saving...',
+    cancel: 'Cancel',
+    close: 'Close',
+    loading: 'Loading purchase order...',
+    loadError: 'Failed to load purchase order',
+    saveError: 'Failed to create purchase order',
+    statuses: {
+      pending: 'Pending'
+    }
   }
 }
